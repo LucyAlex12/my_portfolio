@@ -125,7 +125,7 @@
   const chatHistory = [{ role:'assistant', content:'hii 😊 how far?' }];
   root.id = 'omalucy-root';
   root.innerHTML = `
-    <button class="oma-launch" type="button" aria-label="Try Omalucy" aria-expanded="false"><span class="oma-launch-icon" aria-hidden="true">✦</span><span class="oma-launch-label">Try Omalucy</span><span class="oma-live-dot" aria-hidden="true"></span></button>
+    <button class="oma-launch" type="button" aria-label="Omalucy. Click to chat, or drag her to turn around." aria-expanded="false"><canvas class="oma-launch-canvas" aria-hidden="true"></canvas><span class="oma-launch-label">Omalucy</span><span class="oma-live-dot" aria-hidden="true"></span></button>
     <section class="oma-panel" role="dialog" aria-label="Chat with Omalucy" aria-modal="false" hidden>
       <header class="oma-head"><div class="oma-avatar" aria-hidden="true">O</div><div class="oma-head-copy"><strong>Omalucy</strong><span>Chioma’s AI twin · Lagos</span></div><button class="oma-close" type="button" aria-label="Close chat">×</button></header>
       <div class="oma-avatar-stage" aria-label="Interactive 3D avatar. Drag to turn her, or choose an animation.">
