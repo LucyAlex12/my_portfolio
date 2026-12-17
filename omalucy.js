@@ -194,7 +194,6 @@
   }
 
   const actionTimers = new Map();
-  const originalTheme = document.documentElement.getAttribute('data-theme') || 'dark';
   let previousScrollY = null;
   function temporaryAction(name, callback, duration = 30000) {
     const existing = actionTimers.get(name);
