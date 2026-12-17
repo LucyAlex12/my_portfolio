@@ -17,3 +17,30 @@
 [data-theme="light"] #omalucy-root{--oma-panel:#f2f8ff;--oma-card:#e4f1fc;--oma-border:rgba(25,80,130,.22);--oma-text:#102033;--oma-muted:#4d6782}
 @media(max-width:560px){#omalucy-root{right:.85rem;bottom:.85rem}.oma-panel{position:fixed;right:.5rem;bottom:calc(.5rem + 58px);width:calc(100vw - 1rem);height:min(600px,calc(100dvh - 6rem));border-radius:18px}.oma-launch{padding:.72rem .9rem}}
 @media(prefers-reduced-motion:reduce){.oma-panel{animation:none}.oma-launch{transition:none}}
+
+/* Interactive Omalucy character */
+.oma-panel{height:min(760px,calc(100dvh - 5rem));min-height:540px}
+.oma-avatar-stage{position:relative;flex:0 0 214px;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 32%,color-mix(in srgb,var(--oma-gold) 18%,transparent),transparent 55%),linear-gradient(145deg,color-mix(in srgb,var(--oma-card) 88%,#182032),var(--oma-panel));border-bottom:1px solid var(--oma-border);isolation:isolate}
+.oma-avatar-stage:after{position:absolute;z-index:-1;inset:auto 14% 29px;height:1px;content:"";background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--oma-gold) 30%,transparent),transparent)}
+.oma-avatar-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:0}
+.oma-avatar-canvas:active{cursor:grabbing}
+.oma-avatar-loading{position:absolute;top:.65rem;left:.85rem;padding:.28rem .5rem;border-radius:999px;background:color-mix(in srgb,var(--oma-panel) 78%,transparent);color:var(--oma-muted);font-size:.64rem;pointer-events:none}
+.oma-avatar-stage.is-loaded .oma-avatar-loading{display:none}
+.oma-avatar-controls{position:absolute;left:50%;bottom:1.8rem;display:flex;gap:.42rem;transform:translateX(-50%);width:max-content;max-width:calc(100% - 1rem)}
+.oma-motion{border:1px solid color-mix(in srgb,var(--oma-gold) 32%,transparent);border-radius:999px;padding:.42rem .64rem;background:color-mix(in srgb,var(--oma-panel) 86%,transparent);color:var(--oma-text);font:600 .67rem 'DM Sans',sans-serif;white-space:nowrap;cursor:pointer;backdrop-filter:blur(8px);transition:background .18s,border-color .18s,transform .18s}
+.oma-motion:hover{transform:translateY(-2px);border-color:var(--oma-gold)}
+.oma-motion.is-active{background:color-mix(in srgb,var(--oma-gold) 22%,var(--oma-panel));border-color:var(--oma-gold);color:var(--oma-text)}
+.oma-avatar-hint{position:absolute;right:.7rem;bottom:.48rem;color:var(--oma-muted);font-size:.58rem;opacity:.88;pointer-events:none}
+.oma-avatar-fallback{position:absolute;inset:0;place-items:center;color:var(--oma-gold);font-size:2.2rem;background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--oma-gold) 10%,transparent),transparent 65%)}
+.oma-avatar-fallback:not([hidden]){display:grid}
+.oma-head .oma-avatar{background:linear-gradient(145deg,#f1d58b,#c59752);font-size:1rem}
+@media(max-width:560px){.oma-panel{height:min(760px,calc(100dvh - 5.5rem));min-height:0}.oma-avatar-stage{flex-basis:174px}.oma-avatar-controls{bottom:1.55rem}.oma-motion{padding:.39rem .55rem;font-size:.64rem}.oma-avatar-hint{font-size:.54rem}}
+@media(prefers-reduced-motion:reduce){.oma-motion{transition:none}}
+
+/* Keep the chat isolated from the portfolio's global section spacing. */
+#omalucy-root .oma-panel{height:min(680px,calc(100dvh - 7.5rem));min-height:0;padding:0;justify-content:flex-start;align-items:stretch}
+#omalucy-root .oma-head,#omalucy-root .oma-avatar-stage,#omalucy-root .oma-prompts,#omalucy-root .oma-form,#omalucy-root .oma-foot{flex-shrink:0}
+#omalucy-root .oma-messages{flex:1 1 auto;min-height:96px;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--oma-gold) 35%,transparent) transparent}
+#omalucy-root .oma-prompts{scrollbar-width:none}
+#omalucy-root .oma-prompts::-webkit-scrollbar{display:none}
+@media(max-width:560px){#omalucy-root .oma-panel{height:min(680px,calc(100dvh - 7rem))}#omalucy-root .oma-messages{min-height:74px}}

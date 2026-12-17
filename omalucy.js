@@ -127,7 +127,18 @@
   root.innerHTML = `
     <button class="oma-launch" type="button" aria-label="Try Omalucy" aria-expanded="false"><span class="oma-launch-icon" aria-hidden="true">✦</span><span class="oma-launch-label">Try Omalucy</span><span class="oma-live-dot" aria-hidden="true"></span></button>
     <section class="oma-panel" role="dialog" aria-label="Chat with Omalucy" aria-modal="false" hidden>
-      <header class="oma-head"><div class="oma-avatar" aria-hidden="true">L</div><div class="oma-head-copy"><strong>Lucy</strong><span>ask me anything</span></div><button class="oma-close" type="button" aria-label="Close chat">×</button></header>
+      <header class="oma-head"><div class="oma-avatar" aria-hidden="true">O</div><div class="oma-head-copy"><strong>Omalucy</strong><span>Chioma’s AI twin · Lagos</span></div><button class="oma-close" type="button" aria-label="Close chat">×</button></header>
+      <div class="oma-avatar-stage" aria-label="Interactive 3D avatar. Drag to turn her, or choose an animation.">
+        <canvas class="oma-avatar-canvas" aria-label="Omalucy’s interactive 3D avatar"></canvas>
+        <div class="oma-avatar-loading" role="status">loading my face card…</div>
+        <div class="oma-avatar-controls" aria-label="Avatar animations">
+          <button type="button" class="oma-motion is-active" data-oma-motion="idle" aria-pressed="true">✨ chill</button>
+          <button type="button" class="oma-motion" data-oma-motion="wave" aria-pressed="false">👋 wave</button>
+          <button type="button" class="oma-motion" data-oma-motion="dance" aria-pressed="false">💃 dance</button>
+        </div>
+        <span class="oma-avatar-hint">drag me around · tap me to say hi</span>
+        <div class="oma-avatar-fallback" hidden>👋</div>
+      </div>
       <div class="oma-messages" aria-live="polite" aria-relevant="additions text"><div class="oma-message oma-bot">hii 😊 how far?</div></div>
       <div class="oma-prompts" aria-label="Start a conversation"><button type="button">what are you working on?</button><button type="button">tell me about AdieCare</button><button type="button">how can i reach you?</button></div>
       <form class="oma-form"><label class="oma-sr" for="oma-input">Your message</label><textarea id="oma-input" rows="1" maxlength="600" placeholder="Ask me something…" required></textarea><button class="oma-send" type="submit" aria-label="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button></form>
@@ -136,7 +147,16 @@
   document.body.appendChild(root);
   const launch = root.querySelector('.oma-launch'), panel = root.querySelector('.oma-panel'), close = root.querySelector('.oma-close');
   const form = root.querySelector('.oma-form'), input = root.querySelector('#oma-input'), messages = root.querySelector('.oma-messages');
-  function setOpen(open) { panel.hidden = !open; launch.setAttribute('aria-expanded', String(open)); if (open) input.focus(); }
+  let greetedInAvatar = false;
+  function setOpen(open) {
+    panel.hidden = !open;
+    launch.setAttribute('aria-expanded', String(open));
+    window.omalucyAvatar?.setVisible(open);
+    if (open) {
+      if (!window.matchMedia('(pointer:coarse)').matches) input.focus();
+      if (!greetedInAvatar) { window.omalucyAvatar?.play('wave'); greetedInAvatar = true; }
+    }
+  }
   function addMessage(text, who) { const node=document.createElement('div'); node.className=`oma-message oma-${who}`; node.textContent=text; messages.appendChild(node); messages.scrollTop=messages.scrollHeight; }
   async function askModel(value) {
     const config = window.OMALUCY_CONFIG;
@@ -171,7 +191,10 @@
       reply = answerFor(value);
       chatHistory.push({ role:'user', content:value }, { role:'assistant', content:reply });
     }
-    setTimeout(()=>addMessage(reply,'bot'),160);
+    setTimeout(()=>{
+      addMessage(reply,'bot');
+      root.dispatchEvent(new CustomEvent('omalucy:reply', { detail:{ user:value, reply } }));
+    },160);
   }
   launch.addEventListener('click',()=>setOpen(panel.hidden)); close.addEventListener('click',()=>setOpen(false));
   form.addEventListener('submit',e=>{e.preventDefault();submit();});

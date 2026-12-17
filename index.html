@@ -2344,8 +2344,13 @@ function closeCertModal(e){
 document.addEventListener('keydown', function(e){ if(e.key==='Escape') document.getElementById('certModal').classList.remove('active'); });
 </script>
 
-<link rel="stylesheet" href="omalucy.css">
+<link rel="stylesheet" href="omalucy.css?v=3d-avatar-1">
 <script src="omalucy-config.js" defer></script>
-<script src="omalucy.js" defer></script>
+<script src="omalucy.js?v=3d-avatar-1" defer></script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"}}
+</script>
+<script type="module" src="omalucy-avatar.js"></script>
 </body>
 </html>
