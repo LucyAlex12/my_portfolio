@@ -1,0 +1,5 @@
+[functions.omalucy-submit]
+verify_jwt = false
+
+[functions.omalucy-chat]
+verify_jwt = false
