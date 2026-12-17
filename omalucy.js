@@ -194,7 +194,7 @@
       return { action:'fly', reply:'you want it airborne? say less 😭 folding your portfolio into a paper plane… ✈️' };
     }
 
-    const color = Object.keys(portfolioThemes).find(name => new RegExp('\\\\b' + name + '\\\\b').test(q));
+    const color = Object.keys(portfolioThemes).find(name => q.split(/\\s+/).includes(name));
     if (color && command && target) {
       document.documentElement.setAttribute('data-oma-theme', color);
       const line = color === 'pink'
