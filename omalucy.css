@@ -51,6 +51,23 @@ html[data-oma-theme="purple"]{--accent:#c49af4;--accent2:#a576dc;--accent3:#e3d2
 html[data-oma-theme="blue"]{--accent:#73c7fa;--accent2:#3e9dd5;--accent3:#c6eaff;--blue:#73c7fa;--bg:#071018;--bg2:#0d1a24;--bg3:#142634;--card:#10202c;--text:#eff8ff;--text2:#a4bfd0;--text3:rgba(164,191,208,.68)}
 html[data-oma-theme="green"]{--accent:#65ddb0;--accent2:#32b88b;--accent3:#b8f4dc;--green:#65ddb0;--bg:#07110e;--bg2:#0d1b16;--bg3:#142820;--card:#10221a;--text:#effbf5;--text2:#a8c7b8;--text3:rgba(168,199,184,.68)}
 html[data-oma-theme="gold"]{--accent:#e8c87a;--accent2:#d4a84e;--accent3:#f5e4b0;--bg:#060608;--bg2:#0d0d12;--bg3:#141420;--card:#0f0f18;--text:#f0edf8;--text2:#8a86a0;--text3:rgba(80,76,100,.75)}
+/* Fold the real page layers before the paper-plane overlay takes over. */
+body.oma-flight-mode > nav,
+body.oma-flight-mode > .hero,
+body.oma-flight-mode > section,
+body.oma-flight-mode > footer,
+body.oma-flight-mode > #fab,
+body.oma-flight-mode > #btt{
+  transform-origin:50% 50%;
+  animation:oma-site-fold 2.7s cubic-bezier(.2,.7,.25,1) both;
+  pointer-events:none;
+}
+@keyframes oma-site-fold{
+  0%,18%{opacity:1;filter:blur(0);transform:perspective(1200px) rotateX(0) scale(1,1)}
+  42%{opacity:.92;filter:blur(1px);transform:perspective(1200px) rotateX(24deg) scale(.82,.78)}
+  62%{opacity:.5;filter:blur(4px);transform:perspective(1200px) rotateX(66deg) scale(.34,.22)}
+  76%,100%{opacity:0;filter:blur(9px);transform:perspective(1200px) rotateX(82deg) scale(.08,.05)}
+}
 .oma-flight-scene[hidden]{display:none!important}
 .oma-flight-scene{position:fixed;z-index:999;inset:0;display:grid;place-items:center;overflow:hidden;perspective:1100px;background:rgba(5,4,10,.38);backdrop-filter:blur(7px);pointer-events:none}
 .oma-paper{position:absolute;display:flex;width:min(320px,68vw);height:min(410px,58vh);flex-direction:column;justify-content:center;gap:1rem;padding:2rem;border-radius:8px;background:linear-gradient(145deg,#fff,#f0f2f6);box-shadow:0 28px 90px rgba(0,0,0,.35);color:#24212c;transform-origin:50% 55%;animation:oma-paper-fold 2.7s cubic-bezier(.2,.7,.25,1) both}
@@ -62,4 +79,7 @@ html[data-oma-theme="gold"]{--accent:#e8c87a;--accent2:#d4a84e;--accent3:#f5e4b0
 @keyframes oma-paper-crease{0%,32%{opacity:0;transform:scale(.3)}45%{opacity:1;transform:scale(1)}57%,100%{opacity:0;transform:scale(1.5)}}
 @keyframes oma-fold-wing{0%,32%{opacity:0;transform:scaleY(0)}48%{opacity:1;transform:scaleY(1)}58%,100%{opacity:0}}
 @keyframes oma-plane-off{0%,43%{opacity:0;transform:translate(-50%,-50%) scale(.18) rotate(-12deg)}55%{opacity:1;transform:translate(-50%,-50%) scale(.52) rotate(-8deg)}100%{opacity:0;transform:translate(44vw,-58vh) scale(.9) rotate(-21deg)}}
-@media(prefers-reduced-motion:reduce){.oma-paper,.oma-paper:after,.oma-flight-scene.is-playing .oma-paper:before,.oma-flying-plane{animation-duration:1.3s}}
+@media(prefers-reduced-motion:reduce){
+  body.oma-flight-mode > nav,body.oma-flight-mode > .hero,body.oma-flight-mode > section,body.oma-flight-mode > footer,body.oma-flight-mode > #fab,body.oma-flight-mode > #btt{animation-duration:1.3s}
+  .oma-paper,.oma-paper:after,.oma-flight-scene.is-playing .oma-paper:before,.oma-flying-plane{animation-duration:1.3s}
+}
