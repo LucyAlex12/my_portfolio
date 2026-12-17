@@ -167,55 +167,78 @@
     green:{ accent:'#65ddb0', accent2:'#32b88b', accent3:'#b8f4dc', bg:'#07110e', bg2:'#0d1b16', bg3:'#142820', card:'#10221a', text:'#effbf5', text2:'#a8c7b8', text3:'rgba(168,199,184,.68)' },
     gold:{ accent:'#e8c87a', accent2:'#d4a84e', accent3:'#f5e4b0', bg:'#060608', bg2:'#0d0d12', bg3:'#141420', card:'#0f0f18', text:'#f0edf8', text2:'#8a86a0', text3:'rgba(80,76,100,.75)' }
   };
-  function runPortfolioCommand(value) {
-    const q = value.toLowerCase().normalize('NFKD').replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ').trim();
-    if (!q || /\b(don't|dont|do not|never|stop)\b/.test(q)) return null;
+  let themeResetTimer = null;
+  let flightResetTimer = null;
+  const originalTheme = document.documentElement.getAttribute('data-theme');
 
-    // Visitors can phrase these requests naturally; keep the portfolio actions
-    // deterministic so the assistant never claims an effect that did not run.
-    const target = /\b(portfolio|website|web site|site|page|it|this|that)\b/.test(q);
-    const command = /\b(make|turn|change|paint|set|switch|give|transform|fold|launch|send|fly|take off|bring|restore|reset|undo|revert|return|land)\b/.test(q);
-    const flight = /\b(fly|flying|take off|paper plane|paper airplane|airplane|aeroplane|plane)\b/.test(q);
-    const restore = /\b(bring (it|this|that|my portfolio|my website|my site) back|put (it|this|that|my portfolio|my website|my site) back|back to (normal|default|the original)|restore|reset|undo|revert|return to (normal|the original)|land)\b/.test(q);
+  function restorePortfolio() {
+    document.documentElement.removeAttribute('data-oma-theme');
+    document.body.classList.remove('oma-flight-mode');
+    if (themeResetTimer) clearTimeout(themeResetTimer);
+    if (flightResetTimer) clearTimeout(flightResetTimer);
+    themeResetTimer = null;
+    flightResetTimer = null;
+    if (flightScene) {
+      flightScene.hidden = true;
+      flightScene.classList.remove('is-playing');
+    }
+  }
+
+  function runPortfolioCommand(value) {
+    const q = value.toLowerCase().normalize('NFKD').replace(/[^a-z0-9' ]/g, ' ').replace(/\\s+/g, ' ').trim();
+    if (!q || /\\b(don't|dont|do not|never|stop)\\b/.test(q)) return null;
+    const target = /\\b(portfolio|website|web site|site|page|it|this|that)\\b/.test(q);
+    const command = /\\b(make|turn|change|paint|set|switch|give|transform|fold|launch|send|fly|take off|bring|restore|reset|undo|revert|return|land)\\b/.test(q);
+    const flight = /\\b(fly|flying|take off|paper plane|paper airplane|airplane|aeroplane|plane)\\b/.test(q);
+    const restore = /\\b(bring (it|this|that|my portfolio|my website|my site) back|put (it|this|that|my portfolio|my website|my site) back|back to (normal|default|the original)|restore|reset|undo|revert|return to (normal|the original)|land)\\b/.test(q);
 
     if (restore && (target || /\\b(back|land|undo|revert)\\b/.test(q))) {
-      document.documentElement.removeAttribute('data-oma-theme');
-      document.body.classList.remove('oma-flight-mode');
-      const scene = root.querySelector('.oma-flight-scene');
-      if (scene) { scene.hidden = true; scene.classList.remove('is-playing'); }
-      return { action:'restore', reply:'back to the original look 😌 landed safely. your portfolio is back.' };
+      restorePortfolio();
+      return { action:'restore', reply:'back to the original look 😌 temporary makeover over.' };
     }
 
     if (flight && command && target) {
-      const scene = root.querySelector('.oma-flight-scene');
+      if (themeResetTimer) clearTimeout(themeResetTimer);
       document.body.classList.remove('oma-flight-mode');
-      void document.body.offsetWidth;
-      document.body.classList.add('oma-flight-mode');
-      if (scene) {
-        scene.hidden = false;
-        scene.classList.remove('is-playing');
-        void scene.offsetWidth;
-        scene.classList.add('is-playing');
-      }
-      return { action:'fly', reply:'you want it airborne? say less 😭 watch your portfolio fold into a paper plane… ✈️' };
+      flightScene.hidden = false;
+      flightScene.classList.remove('is-playing');
+      void flightScene.offsetWidth;
+      flightScene.classList.add('is-playing');
+      if (flightResetTimer) clearTimeout(flightResetTimer);
+      flightResetTimer = setTimeout(() => {
+        flightScene.hidden = true;
+        flightScene.classList.remove('is-playing');
+        flightResetTimer = null;
+      }, 5200);
+      return { action:'fly', reply:'okay, watch closely… folding this page into a paper plane ✈️' };
     }
 
     const color = Object.keys(portfolioThemes).find(name => q.split(' ').includes(name));
     if (color && command && target) {
+      if (flightResetTimer) clearTimeout(flightResetTimer);
+      document.body.classList.remove('oma-flight-mode');
+      flightScene.hidden = true;
+      flightScene.classList.remove('is-playing');
       document.documentElement.setAttribute('data-oma-theme', color);
+      if (themeResetTimer) clearTimeout(themeResetTimer);
+      themeResetTimer = setTimeout(() => {
+        document.documentElement.removeAttribute('data-oma-theme');
+        themeResetTimer = null;
+      }, 30000);
       const line = color === 'pink'
-        ? 'pink? obviously. the whole portfolio just got its main-character treatment 💅'
-        : color + '? done 😌 the whole portfolio is wearing it better already.';
+        ? 'pink it is 💗 enjoy the temporary makeover — it’ll switch back in 30 seconds.'
+        : color + ' it is ✨ temporary makeover activated; the original look returns in 30 seconds.';
       return { action:'theme', reply:line };
     }
     return null;
   }
   function animateFlightCleanup(event) {
-    if(event.animationName!=='oma-plane-off')return;
-    const scene=event.currentTarget;
-    scene.hidden=true;
+    if(event.animationName !== 'oma-plane-off') return;
+    // The flight overlay is self-contained; the real page underneath was never
+    // replaced or persisted, so hiding the overlay reveals the original page.
+    const scene = event.currentTarget;
+    scene.hidden = true;
     scene.classList.remove('is-playing');
-    document.body.classList.remove('oma-flight-mode');
   }
   async function askModel(value) {
     const config = window.OMALUCY_CONFIG;
@@ -267,7 +290,7 @@
   launch.addEventListener('click',()=>setOpen(panel.hidden)); close.addEventListener('click',()=>setOpen(false));
   const flightScene=document.createElement('div');
   flightScene.className='oma-flight-scene';flightScene.hidden=true;flightScene.setAttribute('aria-hidden','true');
-  flightScene.innerHTML='<div class="oma-paper"><strong>CHIOMA ARINZE LUCY</strong><span>PORTFOLIO · LAGOS</span><small>CREATIVITY, CODE & A LITTLE MAIN-CHARACTER ENERGY</small></div><svg class="oma-flying-plane" viewBox="0 0 180 145" focusable="false"><path d="M6 56 174 8 116 137 89 82 6 56Z" fill="#fff"/><path d="m89 82 85-74-58 129-27-55Z" fill="#e9edf4"/><path d="m89 82 27 55-3-48L6 56" fill="#d7deea"/><path d="m6 56 168-48-85 74" fill="none" stroke="#aab4c4" stroke-width="2" stroke-linejoin="round"/></svg>';
+  flightScene.innerHTML='<div class="oma-fold-sheet" aria-hidden="true"><div class="oma-sheet-face"><strong>CHIOMA ARINZE LUCY</strong><span>PORTFOLIO · LAGOS</span><small>CREATIVITY, CODE & A LITTLE MAIN-CHARACTER ENERGY</small></div><i class="oma-fold flap-top"></i><i class="oma-fold flap-bottom"></i><i class="oma-fold flap-left"></i><i class="oma-fold flap-right"></i><i class="oma-fold flap-wing"></i></div><svg class="oma-flying-plane" viewBox="0 0 180 145" focusable="false"><path d="M6 56 174 8 116 137 89 82 6 56Z" fill="#fff"/><path d="m89 82 85-74-58 129-27-55Z" fill="#e9edf4"/><path d="m89 82 27 55-3-48L6 56" fill="#d7deea"/><path d="m6 56 168-48-85 74" fill="none" stroke="#aab4c4" stroke-width="2" stroke-linejoin="round"/></svg>';
   flightScene.addEventListener('animationend',animateFlightCleanup);
   document.body.appendChild(flightScene);
   form.addEventListener('submit',e=>{e.preventDefault();submit();});
