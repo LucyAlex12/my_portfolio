@@ -204,7 +204,7 @@
       actionTimers.delete(name);
       if (name === 'dance') document.body.classList.remove('oma-page-dance');
       if (name === 'size') document.documentElement.classList.remove('oma-page-large');
-      if (name === 'theme') document.documentElement.setAttribute('data-theme', originalTheme);
+      if (name === 'theme') { document.documentElement.removeAttribute('data-oma-theme'); document.documentElement.setAttribute('data-theme', originalTheme); }
       if (name === 'scroll' && previousScrollY !== null) {
         window.scrollTo({ top: previousScrollY, behavior: 'smooth' });
         previousScrollY = null;
@@ -288,11 +288,11 @@
     }
 
     if (/\\b(dark mode|make it dark|turn it dark|dark theme)\\b/.test(q) || (/\\bdark\\b/.test(q) && command && target)) {
-      temporaryAction('theme', () => document.documentElement.setAttribute('data-theme','dark'));
+      temporaryAction('theme', () => { document.documentElement.removeAttribute('data-oma-theme'); document.documentElement.setAttribute('data-theme','dark'); });
       return { action:'dark', reply:'dark mode activated 🖤 temporary, of course — I’ll restore the original theme in 30 seconds.' };
     }
     if (/\\b(light mode|make it light|turn it light|light theme)\\b/.test(q)) {
-      temporaryAction('theme', () => document.documentElement.setAttribute('data-theme','light'));
+      temporaryAction('theme', () => { document.documentElement.removeAttribute('data-oma-theme'); document.documentElement.setAttribute('data-theme','light'); });
       return { action:'light', reply:'light mode, coming right up ☀️ this is temporary; the original theme returns in 30 seconds.' };
     }
 
@@ -308,7 +308,7 @@
       }
     }
 
-    if (/\\b(bigger|larger|increase.*(text|size)|make.*(text|everything).*(big|bigger|large)|enlarge)\\b/.test(q)) {
+    if (/\\b(bigger|larger|increase.*(text|size)|make.*(text|everything|it|this).*(big|bigger|large)|enlarge)\\b/.test(q)) {
       temporaryAction('size', () => document.documentElement.classList.add('oma-page-large'));
       return { action:'size', reply:'making everything a little bigger 🔎 this resets in 30 seconds.' };
     }
