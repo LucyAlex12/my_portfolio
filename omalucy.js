@@ -178,20 +178,26 @@
     const flight = /\b(fly|flying|take off|paper plane|paper airplane|airplane|aeroplane|plane)\b/.test(q);
     const restore = /\b(bring (it|this|that|my portfolio|my website|my site) back|put (it|this|that|my portfolio|my website|my site) back|back to (normal|default|the original)|restore|reset|undo|revert|return to (normal|the original)|land)\b/.test(q);
 
-    if (restore && (target || /\b(back|land|undo|revert)\b/.test(q))) {
+    if (restore && (target || /\\b(back|land|undo|revert)\\b/.test(q))) {
       document.documentElement.removeAttribute('data-oma-theme');
-      return { action:'restore', reply:'back to the original look 😌 the gold is hard to beat, but i’ll allow it.' };
+      document.body.classList.remove('oma-flight-mode');
+      const scene = root.querySelector('.oma-flight-scene');
+      if (scene) { scene.hidden = true; scene.classList.remove('is-playing'); }
+      return { action:'restore', reply:'back to the original look 😌 landed safely. your portfolio is back.' };
     }
 
     if (flight && command && target) {
       const scene = root.querySelector('.oma-flight-scene');
+      document.body.classList.remove('oma-flight-mode');
+      void document.body.offsetWidth;
+      document.body.classList.add('oma-flight-mode');
       if (scene) {
         scene.hidden = false;
         scene.classList.remove('is-playing');
         void scene.offsetWidth;
         scene.classList.add('is-playing');
       }
-      return { action:'fly', reply:'you want it airborne? say less 😭 folding your portfolio into a paper plane… ✈️' };
+      return { action:'fly', reply:'you want it airborne? say less 😭 watch your portfolio fold into a paper plane… ✈️' };
     }
 
     const color = Object.keys(portfolioThemes).find(name => q.split(' ').includes(name));
@@ -209,6 +215,7 @@
     const scene=event.currentTarget;
     scene.hidden=true;
     scene.classList.remove('is-playing');
+    document.body.classList.remove('oma-flight-mode');
   }
   async function askModel(value) {
     const config = window.OMALUCY_CONFIG;
