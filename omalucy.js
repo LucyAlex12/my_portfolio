@@ -250,6 +250,7 @@
     actionTimers.clear();
     document.body.classList.remove('oma-page-dance', 'oma-flight-mode');
     document.documentElement.classList.remove('oma-page-large');
+    document.documentElement.removeAttribute('data-oma-theme');
     document.documentElement.setAttribute('data-theme', originalTheme);
     if (themeResetTimer) clearTimeout(themeResetTimer);
     if (flightResetTimer) clearTimeout(flightResetTimer);
