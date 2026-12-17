@@ -9,6 +9,8 @@
     { id:'skills-game', text:'Game and VR skills include Unity, C#, Unreal Engine, VR, 3D animation, Blender and game design.', tags:'game games gaming vr unity c# unreal engine 3d animation', answer:'i’ve built games with Unity and worked with Unreal Engine and VR too. making games is one of the ways i get to be creative with code.' },
     { id:'experience', text:'Lucy is a Graphic Designer at The EPIX Initiative and a Cowrywise Campus Ambassador. She previously interned at MTN Nigeria, DevNest, the Virtual Human-Computer Interaction Lab and Pinnacle Labs, and worked as a Social Media Manager at LinkedIntoFam.', tags:'experience work jobs career epix mtn devnest virtual human computer interaction lab pinnacle cowrywise linkedintofam internship', answer:'i’ve done a bit of everything — graphic design, marketing, frontend development and VR research. i’m currently a Graphic Designer at The EPIX Initiative and a Cowrywise campus ambassador.' },
     { id:'adiecare', text:'AdieCare is a React Native and TypeScript mobile app for Nigerian poultry farmers. It includes flock management, health tracking, revenue analytics, PIN-secured login and offline-first design.', tags:'adiecare poultry farm farming mobile app react native typescript', answer:'AdieCare is an app i’m working on for poultry farmers in Nigeria. it helps them keep track of their birds, health, and farm money — even when internet is unreliable.' },
+    { id:'geowise', text:'GeoWise — AI Real Estate Buddy is a React Native and Expo AI-powered real estate project with investment insights, return predictions and risk warnings. It won Pan-Atlantic University’s first Tech Innovation Club Hackathon.', tags:'geowise ai real estate hackathon winner react native expo investment returns risk', answer:'GeoWise is an AI real-estate buddy I built with React Native and Expo. It gives investment insights, return predictions and risk warnings — and it won PAU’s first Tech Innovation Club Hackathon 😌' },
+    { id:'omalucy', text:'Omalucy is Chioma’s conversational AI portfolio companion, powered through a Supabase Edge Function and Cloudflare Workers AI. She has a custom Three.js 3D character with idle, wave and dance animations, drag-to-rotate controls and playful portfolio colour themes.', tags:'omalucy assistant ai chatbot portfolio nlp avatar 3d three.js supabase cloudflare animation', answer:'Omalucy is my AI portfolio companion — yes, that’s me with a 3D avatar and main-character energy 😌 she can chat about my work, wave, dance, turn around, and even switch up the portfolio colours.' },
     { id:'ai-projects', text:'The portfolio includes an AI Model Monitoring Dashboard that tracks model behavior, drift signals, performance metrics and deployment health.', tags:'ai artificial intelligence model monitoring mlops drift dashboard machine learning', answer:'i made an AI Model Monitoring Dashboard to keep an eye on things like model performance and drift.' },
     { id:'data-projects', text:'Lucy has public health vaccination analysis, customer churn risk analysis, and clean energy trends dashboard projects.', tags:'data project projects analytics vaccination health churn customer risk energy sustainability', answer:'i’ve done some data projects too — vaccination analysis, customer churn risk, and a clean energy dashboard. i like finding the useful story in the numbers.' },
     { id:'apps', text:'Other portfolio projects include Chi Cafe Site, Budget Wise Naija, Civic Issue Tracker, Naija Market Basket, Lagos Commute Planner and Naija CGPA Planner.', tags:'apps projects website cafe budget wise naija civic issue tracker market basket commute cgpa planner', answer:'some of my other projects are Budget Wise Naija, a civic issue tracker, a market basket planner, a Lagos commute planner, and a CGPA planner.' },
@@ -158,6 +160,42 @@
     }
   }
   function addMessage(text, who) { const node=document.createElement('div'); node.className=`oma-message oma-${who}`; node.textContent=text; messages.appendChild(node); messages.scrollTop=messages.scrollHeight; }
+  const portfolioThemes = {
+    pink:{ accent:'#f07aaa', accent2:'#d84f91', accent3:'#ffd0e3', bg:'#100912', bg2:'#1a101a', bg3:'#261625', card:'#20131f', text:'#f8eef5', text2:'#c2aebe', text3:'rgba(194,174,190,.68)' },
+    purple:{ accent:'#c49af4', accent2:'#a576dc', accent3:'#e3d2ff', bg:'#0d0814', bg2:'#171020', bg3:'#22172f', card:'#1d1428', text:'#f4eefc', text2:'#b9a9cc', text3:'rgba(185,169,204,.68)' },
+    blue:{ accent:'#73c7fa', accent2:'#3e9dd5', accent3:'#c6eaff', bg:'#071018', bg2:'#0d1a24', bg3:'#142634', card:'#10202c', text:'#eff8ff', text2:'#a4bfd0', text3:'rgba(164,191,208,.68)' },
+    green:{ accent:'#65ddb0', accent2:'#32b88b', accent3:'#b8f4dc', bg:'#07110e', bg2:'#0d1b16', bg3:'#142820', card:'#10221a', text:'#effbf5', text2:'#a8c7b8', text3:'rgba(168,199,184,.68)' },
+    gold:{ accent:'#e8c87a', accent2:'#d4a84e', accent3:'#f5e4b0', bg:'#060608', bg2:'#0d0d12', bg3:'#141420', card:'#0f0f18', text:'#f0edf8', text2:'#8a86a0', text3:'rgba(80,76,100,.75)' }
+  };
+  function runPortfolioCommand(value) {
+    const q=value.toLowerCase().trim();
+    const imperative=/\b(make|turn|change|paint|set|switch|give|let|send|launch|fold|reset|restore)\b/.test(q);
+    const target=/\b(portfolio|website|site|page|it|this|am)\b/.test(q);
+    const flight=/\b(fly|take off|paper plane|airplane|aeroplane)\b/.test(q);
+    if (flight && imperative && target) {
+      const scene=root.querySelector('.oma-flight-scene');
+      if(scene){scene.hidden=false;scene.classList.remove('is-playing');void scene.offsetWidth;scene.classList.add('is-playing');}
+      return { action:'fly', reply:'there it goes 😭 i folded your portfolio into a little paper plane and sent it flying. refresh if you want the runway back 😌' };
+    }
+    const reset=/\b(original|default|normal|reset|restore)\b/.test(q);
+    if (imperative && target && reset) {
+      document.documentElement.removeAttribute('data-oma-theme');
+      return { action:'theme', reply:'back to the original look 😌 the gold is hard to beat, but i’ll allow it.' };
+    }
+    const color=Object.keys(portfolioThemes).find(name=>new RegExp(`\\b${name}\\b`).test(q));
+    if(color && imperative && target){
+      document.documentElement.setAttribute('data-oma-theme',color);
+      const line=color==='pink'?'pink? obviously. i’ve given the whole portfolio the main-character treatment 💅':`${color}? done 😌 the whole portfolio’s wearing it better already.`;
+      return { action:'theme', reply:line };
+    }
+    return null;
+  }
+  function animateFlightCleanup(event) {
+    if(event.animationName!=='oma-plane-off')return;
+    const scene=event.currentTarget;
+    scene.hidden=true;
+    scene.classList.remove('is-playing');
+  }
   async function askModel(value) {
     const config = window.OMALUCY_CONFIG;
     const response = await fetch(config.chatUrl, {
@@ -179,6 +217,15 @@
   async function submit(text) {
     const value=(text ?? input.value).trim(); if(!value) return;
     addMessage(value,'user'); input.value=''; input.style.height='auto';
+    const portfolioCommand=runPortfolioCommand(value);
+    if(portfolioCommand){
+      chatHistory.push({role:'user',content:value},{role:'assistant',content:portfolioCommand.reply});
+      setTimeout(()=>{
+        addMessage(portfolioCommand.reply,'bot');
+        if(portfolioCommand.action==='fly')window.omalucyAvatar?.play('wave');
+      },160);
+      return;
+    }
     let reply;
     if (conversationStep) {
       chatHistory.push({ role:'user', content:value });
@@ -197,6 +244,11 @@
     },160);
   }
   launch.addEventListener('click',()=>setOpen(panel.hidden)); close.addEventListener('click',()=>setOpen(false));
+  const flightScene=document.createElement('div');
+  flightScene.className='oma-flight-scene';flightScene.hidden=true;flightScene.setAttribute('aria-hidden','true');
+  flightScene.innerHTML='<div class="oma-paper"><strong>CHIOMA ARINZE LUCY</strong><span>PORTFOLIO · LAGOS</span><small>CREATIVITY, CODE & A LITTLE MAIN-CHARACTER ENERGY</small></div><svg class="oma-flying-plane" viewBox="0 0 180 145" focusable="false"><path d="M6 56 174 8 116 137 89 82 6 56Z" fill="#fff"/><path d="m89 82 85-74-58 129-27-55Z" fill="#e9edf4"/><path d="m89 82 27 55-3-48L6 56" fill="#d7deea"/><path d="m6 56 168-48-85 74" fill="none" stroke="#aab4c4" stroke-width="2" stroke-linejoin="round"/></svg>';
+  flightScene.addEventListener('animationend',animateFlightCleanup);
+  document.body.appendChild(flightScene);
   form.addEventListener('submit',e=>{e.preventDefault();submit();});
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit();}});
   input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,100)+'px';});
