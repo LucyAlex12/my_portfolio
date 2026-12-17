@@ -168,24 +168,38 @@
     gold:{ accent:'#e8c87a', accent2:'#d4a84e', accent3:'#f5e4b0', bg:'#060608', bg2:'#0d0d12', bg3:'#141420', card:'#0f0f18', text:'#f0edf8', text2:'#8a86a0', text3:'rgba(80,76,100,.75)' }
   };
   function runPortfolioCommand(value) {
-    const q=value.toLowerCase().trim();
-    const imperative=/\b(make|turn|change|paint|set|switch|give|let|send|launch|fold|reset|restore|undo|revert)\b/.test(q);
-    const target=/\b(portfolio|website|site|page|it|this|am)\b/.test(q);
-    const flight=/\b(fly|take off|paper plane|airplane|aeroplane)\b/.test(q);
-    if (flight && imperative && target) {
-      const scene=root.querySelector('.oma-flight-scene');
-      if(scene){scene.hidden=false;scene.classList.remove('is-playing');void scene.offsetWidth;scene.classList.add('is-playing');}
-      return { action:'fly', reply:'there it goes 😭 i folded your portfolio into a little paper plane and sent it flying… and obviously i brought it right back because this page needs me 😌' };
-    }
-    const reset=/\b(original|default|normal|reset|restore|back|undo|revert)\b/.test(q);
-    if (imperative && target && reset) {
+    const q = value.toLowerCase().normalize('NFKD').replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!q || /\b(don't|dont|do not|never|stop)\b/.test(q)) return null;
+
+    // Visitors can phrase these requests naturally; keep the portfolio actions
+    // deterministic so the assistant never claims an effect that did not run.
+    const target = /\b(portfolio|website|web site|site|page|it|this|that)\b/.test(q);
+    const command = /\b(make|turn|change|paint|set|switch|give|transform|fold|launch|send|fly|take off|bring|restore|reset|undo|revert|return|land)\b/.test(q);
+    const flight = /\b(fly|flying|take off|paper plane|paper airplane|airplane|aeroplane|plane)\b/.test(q);
+    const restore = /\b(bring (it|this|that) back|put (it|this|that) back|back to (normal|default|the original)|restore|reset|undo|revert|return to (normal|the original)|land)\b/.test(q);
+
+    if (restore && (target || /\b(back|land|undo|revert)\b/.test(q))) {
       document.documentElement.removeAttribute('data-oma-theme');
-      return { action:'theme', reply:'back to the original look 😌 the gold is hard to beat, but i’ll allow it.' };
+      return { action:'restore', reply:'back to the original look 😌 the gold is hard to beat, but i’ll allow it.' };
     }
-    const color=Object.keys(portfolioThemes).find(name=>new RegExp(`\\b${name}\\b`).test(q));
-    if(color && imperative && target){
-      document.documentElement.setAttribute('data-oma-theme',color);
-      const line=color==='pink'?'pink? obviously. i’ve given the whole portfolio the main-character treatment 💅':`${color}? done 😌 the whole portfolio’s wearing it better already.`;
+
+    if (flight && command && target) {
+      const scene = root.querySelector('.oma-flight-scene');
+      if (scene) {
+        scene.hidden = false;
+        scene.classList.remove('is-playing');
+        void scene.offsetWidth;
+        scene.classList.add('is-playing');
+      }
+      return { action:'fly', reply:'you want it airborne? say less 😭 folding your portfolio into a paper plane… ✈️' };
+    }
+
+    const color = Object.keys(portfolioThemes).find(name => new RegExp('\\\\b' + name + '\\\\b').test(q));
+    if (color && command && target) {
+      document.documentElement.setAttribute('data-oma-theme', color);
+      const line = color === 'pink'
+        ? 'pink? obviously. the whole portfolio just got its main-character treatment 💅'
+        : color + '? done 😌 the whole portfolio is wearing it better already.';
       return { action:'theme', reply:line };
     }
     return null;
