@@ -171,17 +171,26 @@
   let flightResetTimer = null;
   const originalTheme = document.documentElement.getAttribute('data-theme');
 
+  function playPortfolioEffect(type) {
+    if (!flightScene) return;
+    flightScene.hidden = false;
+    flightScene.classList.remove('is-playing','is-theme-effect','is-restore-effect');
+    void flightScene.offsetWidth;
+    flightScene.classList.add(type === 'fly' ? 'is-playing' : type === 'theme' ? 'is-theme-effect' : 'is-restore-effect');
+    if (flightResetTimer) clearTimeout(flightResetTimer);
+    flightResetTimer = setTimeout(() => {
+      flightScene.hidden = true;
+      flightScene.classList.remove('is-playing','is-theme-effect','is-restore-effect');
+      flightResetTimer = null;
+    }, type === 'fly' ? 5200 : 1700);
+  }
+
   function restorePortfolio() {
     document.documentElement.removeAttribute('data-oma-theme');
     document.body.classList.remove('oma-flight-mode');
     if (themeResetTimer) clearTimeout(themeResetTimer);
-    if (flightResetTimer) clearTimeout(flightResetTimer);
     themeResetTimer = null;
-    flightResetTimer = null;
-    if (flightScene) {
-      flightScene.hidden = true;
-      flightScene.classList.remove('is-playing');
-    }
+    playPortfolioEffect('restore');
   }
 
   function runPortfolioCommand(value) {
@@ -194,22 +203,13 @@
 
     if (restore && (target || /\\b(back|land|undo|revert)\\b/.test(q))) {
       restorePortfolio();
-      return { action:'restore', reply:'back to the original look 😌 temporary makeover over.' };
+      return { action:'restore', reply:'and… we’re back! ✨ original portfolio restored.' };
     }
 
     if (flight && command && target) {
       if (themeResetTimer) clearTimeout(themeResetTimer);
       document.body.classList.remove('oma-flight-mode');
-      flightScene.hidden = false;
-      flightScene.classList.remove('is-playing');
-      void flightScene.offsetWidth;
-      flightScene.classList.add('is-playing');
-      if (flightResetTimer) clearTimeout(flightResetTimer);
-      flightResetTimer = setTimeout(() => {
-        flightScene.hidden = true;
-        flightScene.classList.remove('is-playing');
-        flightResetTimer = null;
-      }, 5200);
+      playPortfolioEffect('fly');
       return { action:'fly', reply:'okay, watch closely… folding this page into a paper plane ✈️' };
     }
 
@@ -217,9 +217,8 @@
     if (color && command && target) {
       if (flightResetTimer) clearTimeout(flightResetTimer);
       document.body.classList.remove('oma-flight-mode');
-      flightScene.hidden = true;
-      flightScene.classList.remove('is-playing');
       document.documentElement.setAttribute('data-oma-theme', color);
+      playPortfolioEffect('theme');
       if (themeResetTimer) clearTimeout(themeResetTimer);
       themeResetTimer = setTimeout(() => {
         document.documentElement.removeAttribute('data-oma-theme');
