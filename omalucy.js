@@ -193,37 +193,134 @@
     playPortfolioEffect('restore');
   }
 
+  const actionTimers = new Map();
+  const originalTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+  let previousScrollY = null;
+  function temporaryAction(name, callback, duration = 30000) {
+    const existing = actionTimers.get(name);
+    if (existing) clearTimeout(existing);
+    callback();
+    actionTimers.set(name, setTimeout(() => {
+      actionTimers.delete(name);
+      if (name === 'dance') document.body.classList.remove('oma-page-dance');
+      if (name === 'size') document.documentElement.classList.remove('oma-page-large');
+      if (name === 'theme') { document.documentElement.removeAttribute('data-oma-theme'); document.documentElement.setAttribute('data-theme', originalTheme); }
+      if (name === 'scroll' && previousScrollY !== null) {
+        window.scrollTo({ top: previousScrollY, behavior: 'smooth' });
+        previousScrollY = null;
+      }
+    }, duration));
+  }
+  const actionStyles = document.createElement('style');
+  actionStyles.id = 'omalucy-action-styles';
+  actionStyles.textContent = `
+    @keyframes oma-page-dance {
+      0%,100% { transform:translate3d(0,0,0) rotate(0deg) }
+      18% { transform:translate3d(-7px,-5px,0) rotate(-1.1deg) }
+      36% { transform:translate3d(7px,3px,0) rotate(1.1deg) }
+      54% { transform:translate3d(-5px,4px,0) rotate(-.7deg) }
+      72% { transform:translate3d(5px,-3px,0) rotate(.8deg) }
+    }
+    body.oma-page-dance > section:not(#omalucy-root) {
+      transform-origin:center;
+      animation:oma-page-dance 1.15s ease-in-out infinite;
+    }
+    body.oma-page-dance .project-card,
+    body.oma-page-dance .about-fact,
+    body.oma-page-dance .tl-card,
+    body.oma-page-dance .role-pill,
+    body.oma-page-dance .stat-item {
+      animation:oma-page-dance 1.15s ease-in-out infinite;
+    }
+    html.oma-page-large { font-size:112%; }
+    html.oma-page-large body { line-height:1.75; }
+    @media(prefers-reduced-motion:reduce) {
+      body.oma-page-dance > section:not(#omalucy-root),
+      body.oma-page-dance .project-card,
+      body.oma-page-dance .about-fact,
+      body.oma-page-dance .tl-card,
+      body.oma-page-dance .role-pill,
+      body.oma-page-dance .stat-item { animation-duration:2.5s; }
+    }
+  `;
+  document.head.appendChild(actionStyles);
+
+  function restorePortfolio() {
+    for (const timer of actionTimers.values()) clearTimeout(timer);
+    actionTimers.clear();
+    document.body.classList.remove('oma-page-dance', 'oma-flight-mode');
+    document.documentElement.classList.remove('oma-page-large');
+    document.documentElement.setAttribute('data-theme', originalTheme);
+    if (themeResetTimer) clearTimeout(themeResetTimer);
+    if (flightResetTimer) clearTimeout(flightResetTimer);
+    themeResetTimer = flightResetTimer = null;
+    flightScene.hidden = true;
+    flightScene.classList.remove('is-playing','is-theme-effect','is-restore-effect');
+    playPortfolioEffect('restore');
+    if (previousScrollY !== null) {
+      window.scrollTo({ top: previousScrollY, behavior: 'smooth' });
+      previousScrollY = null;
+    }
+    return { action:'restore', reply:'and… we’re back! ✨ everything I changed has been restored.' };
+  }
+
   function runPortfolioCommand(value) {
     const q = value.toLowerCase().normalize('NFKD').replace(/[^a-z0-9' ]/g, ' ').replace(/\\s+/g, ' ').trim();
     if (!q || /\\b(don't|dont|do not|never|stop)\\b/.test(q)) return null;
-    const target = /\\b(portfolio|website|web site|site|page|it|this|that)\\b/.test(q);
-    const command = /\\b(make|turn|change|paint|set|switch|give|transform|fold|launch|send|fly|take off|bring|restore|reset|undo|revert|return|land)\\b/.test(q);
+    const target = /\\b(portfolio|website|web site|site|page|everything|whole thing|it|this|that)\\b/.test(q);
+    const command = /\\b(make|turn|change|paint|set|switch|give|transform|fold|launch|send|fly|take off|bring|restore|reset|undo|revert|return|land|dance|scroll|show|take|increase|enlarge|bigger)\\b/.test(q);
     const flight = /\\b(fly|flying|take off|paper plane|paper airplane|airplane|aeroplane|plane)\\b/.test(q);
     const restore = /\\b(bring (it|this|that|my portfolio|my website|my site) back|put (it|this|that|my portfolio|my website|my site) back|back to (normal|default|the original)|restore|reset|undo|revert|return to (normal|the original)|land)\\b/.test(q);
 
-    if (restore && (target || /\\b(back|land|undo|revert)\\b/.test(q))) {
-      restorePortfolio();
-      return { action:'restore', reply:'and… we’re back! ✨ original portfolio restored.' };
-    }
+    if (restore && (target || /\\b(back|land|undo|revert|reset|restore)\\b/.test(q))) return restorePortfolio();
 
-    if (flight && command && target) {
+    if (flight && command && (target || /\\b(plane|airplane|aeroplane)\\b/.test(q))) {
       if (themeResetTimer) clearTimeout(themeResetTimer);
       document.body.classList.remove('oma-flight-mode');
       playPortfolioEffect('fly');
-      return { action:'fly', reply:'okay, watch closely… folding this page into a paper plane ✈️' };
+      return { action:'fly', reply:'okay, watch closely… folding this page into a paper plane ✈️ it’ll fly away, then your original page will be right here.' };
+    }
+
+    if (/\\b(dance|dancing|boogie|party)\\b/.test(q) && (target || /\\b(make|let|start)\\b/.test(q))) {
+      temporaryAction('dance', () => document.body.classList.add('oma-page-dance'), 12000);
+      window.omalucyAvatar?.play('dance');
+      return { action:'dance', reply:'LMAOO okayyy 💃 the whole page is dancing! I’ll calm it down in 12 seconds.' };
+    }
+
+    if (/\\b(dark mode|make it dark|turn it dark|dark theme)\\b/.test(q) || (/\\bdark\\b/.test(q) && command && target)) {
+      temporaryAction('theme', () => { document.documentElement.removeAttribute('data-oma-theme'); document.documentElement.setAttribute('data-theme','dark'); });
+      return { action:'dark', reply:'dark mode activated 🖤 temporary, of course — I’ll restore the original theme in 30 seconds.' };
+    }
+    if (/\\b(light mode|make it light|turn it light|light theme)\\b/.test(q)) {
+      temporaryAction('theme', () => { document.documentElement.removeAttribute('data-oma-theme'); document.documentElement.setAttribute('data-theme','light'); });
+      return { action:'light', reply:'light mode, coming right up ☀️ this is temporary; the original theme returns in 30 seconds.' };
+    }
+
+    const destination = /\\b(projects?|my work|things i built)\\b/.test(q) ? 'projects'
+      : /\\b(contact|email|reach me|get in touch)\\b/.test(q) ? 'contact'
+      : /\\b(about me|about lucy)\\b/.test(q) ? 'about' : '';
+    if (destination && (command || /\\b(take me|show me|go to|jump to|scroll to)\\b/.test(q))) {
+      const section = document.getElementById(destination);
+      if (section) {
+        if (previousScrollY === null) previousScrollY = window.scrollY;
+        temporaryAction('scroll', () => section.scrollIntoView({ behavior:'smooth', block:'start' }), 20000);
+        return { action:'scroll', reply:`taking you to ${destination} ✨ I’ll bring you back to where you were in 20 seconds.` };
+      }
+    }
+
+    if (/\\b(bigger|larger|increase.*(text|size)|make.*(text|everything|it|this).*(big|bigger|large)|enlarge)\\b/.test(q)) {
+      temporaryAction('size', () => document.documentElement.classList.add('oma-page-large'));
+      return { action:'size', reply:'making everything a little bigger 🔎 this resets in 30 seconds.' };
     }
 
     const color = Object.keys(portfolioThemes).find(name => q.split(' ').includes(name));
     if (color && command && target) {
       if (flightResetTimer) clearTimeout(flightResetTimer);
       document.body.classList.remove('oma-flight-mode');
-      document.documentElement.setAttribute('data-oma-theme', color);
-      playPortfolioEffect('theme');
-      if (themeResetTimer) clearTimeout(themeResetTimer);
-      themeResetTimer = setTimeout(() => {
-        document.documentElement.removeAttribute('data-oma-theme');
-        themeResetTimer = null;
-      }, 30000);
+      temporaryAction('theme', () => {
+        document.documentElement.setAttribute('data-oma-theme', color);
+        playPortfolioEffect('theme');
+      });
       const line = color === 'pink'
         ? 'pink it is 💗 enjoy the temporary makeover — it’ll switch back in 30 seconds.'
         : color + ' it is ✨ temporary makeover activated; the original look returns in 30 seconds.';
