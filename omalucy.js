@@ -169,15 +169,15 @@
   };
   function runPortfolioCommand(value) {
     const q=value.toLowerCase().trim();
-    const imperative=/\b(make|turn|change|paint|set|switch|give|let|send|launch|fold|reset|restore)\b/.test(q);
+    const imperative=/\b(make|turn|change|paint|set|switch|give|let|send|launch|fold|reset|restore|undo|revert)\b/.test(q);
     const target=/\b(portfolio|website|site|page|it|this|am)\b/.test(q);
     const flight=/\b(fly|take off|paper plane|airplane|aeroplane)\b/.test(q);
     if (flight && imperative && target) {
       const scene=root.querySelector('.oma-flight-scene');
       if(scene){scene.hidden=false;scene.classList.remove('is-playing');void scene.offsetWidth;scene.classList.add('is-playing');}
-      return { action:'fly', reply:'there it goes 😭 i folded your portfolio into a little paper plane and sent it flying. refresh if you want the runway back 😌' };
+      return { action:'fly', reply:'there it goes 😭 i folded your portfolio into a little paper plane and sent it flying… and obviously i brought it right back because this page needs me 😌' };
     }
-    const reset=/\b(original|default|normal|reset|restore)\b/.test(q);
+    const reset=/\b(original|default|normal|reset|restore|back|undo|revert)\b/.test(q);
     if (imperative && target && reset) {
       document.documentElement.removeAttribute('data-oma-theme');
       return { action:'theme', reply:'back to the original look 😌 the gold is hard to beat, but i’ll allow it.' };
