@@ -176,7 +176,7 @@
     const target = /\b(portfolio|website|web site|site|page|it|this|that)\b/.test(q);
     const command = /\b(make|turn|change|paint|set|switch|give|transform|fold|launch|send|fly|take off|bring|restore|reset|undo|revert|return|land)\b/.test(q);
     const flight = /\b(fly|flying|take off|paper plane|paper airplane|airplane|aeroplane|plane)\b/.test(q);
-    const restore = /\b(bring (it|this|that) back|put (it|this|that) back|back to (normal|default|the original)|restore|reset|undo|revert|return to (normal|the original)|land)\b/.test(q);
+    const restore = /\b(bring (it|this|that|my portfolio|my website|my site) back|put (it|this|that|my portfolio|my website|my site) back|back to (normal|default|the original)|restore|reset|undo|revert|return to (normal|the original)|land)\b/.test(q);
 
     if (restore && (target || /\b(back|land|undo|revert)\b/.test(q))) {
       document.documentElement.removeAttribute('data-oma-theme');
