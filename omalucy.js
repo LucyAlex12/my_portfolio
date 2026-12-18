@@ -265,41 +265,41 @@
   }
 
   function runPortfolioCommand(value) {
-    const q = value.toLowerCase().normalize('NFKD').replace(/[^a-z0-9' ]/g, ' ').replace(/\\s+/g, ' ').trim();
-    if (!q || /\\b(don't|dont|do not|never|stop)\\b/.test(q)) return null;
-    const target = /\\b(portfolio|website|web site|site|page|everything|whole thing|it|this|that)\\b/.test(q);
-    const command = /\\b(make|turn|change|paint|set|switch|give|transform|fold|launch|send|fly|take off|bring|restore|reset|undo|revert|return|land|dance|scroll|show|take|increase|enlarge|bigger)\\b/.test(q);
-    const flight = /\\b(fly|flying|take off|paper plane|paper airplane|airplane|aeroplane|plane)\\b/.test(q);
-    const restore = /\\b(bring (it|this|that|my portfolio|my website|my site) back|put (it|this|that|my portfolio|my website|my site) back|back to (normal|default|the original)|restore|reset|undo|revert|return to (normal|the original)|land)\\b/.test(q);
+    const q = value.toLowerCase().normalize('NFKD').replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!q || /\b(don't|dont|do not|never|stop)\b/.test(q)) return null;
+    const target = /\b(portfolio|website|web site|site|page|everything|whole thing|it|this|that)\b/.test(q);
+    const command = /\b(make|turn|change|paint|set|switch|give|transform|fold|launch|send|fly|take off|bring|restore|reset|undo|revert|return|land|dance|scroll|show|take|increase|enlarge|bigger)\b/.test(q);
+    const flight = /\b(fly|flying|take off|paper plane|paper airplane|airplane|aeroplane|plane)\b/.test(q);
+    const restore = /\b(bring (it|this|that|my portfolio|my website|my site) back|put (it|this|that|my portfolio|my website|my site) back|back to (normal|default|the original)|restore|reset|undo|revert|return to (normal|the original)|land)\b/.test(q);
 
-    if (restore && (target || /\\b(back|land|undo|revert|reset|restore)\\b/.test(q))) return restorePortfolio();
+    if (restore && (target || /\b(back|land|undo|revert|reset|restore)\b/.test(q))) return restorePortfolio();
 
-    if (flight && command && (target || /\\b(plane|airplane|aeroplane)\\b/.test(q))) {
+    if (flight && command && (target || /\b(plane|airplane|aeroplane)\b/.test(q))) {
       if (themeResetTimer) clearTimeout(themeResetTimer);
       document.body.classList.remove('oma-flight-mode');
       playPortfolioEffect('fly');
       return { action:'fly', reply:'okay, watch closely… folding this page into a paper plane ✈️ it’ll fly away, then your original page will be right here.' };
     }
 
-    if (/\\b(dance|dancing|boogie|party)\\b/.test(q) && (target || /\\b(make|let|start)\\b/.test(q))) {
+    if (/\b(dance|dancing|boogie|party)\b/.test(q) && (target || /\b(make|let|start)\b/.test(q))) {
       temporaryAction('dance', () => document.body.classList.add('oma-page-dance'), 12000);
       window.omalucyAvatar?.play('dance');
       return { action:'dance', reply:'LMAOO okayyy 💃 the whole page is dancing! I’ll calm it down in 12 seconds.' };
     }
 
-    if (/\\b(dark mode|make it dark|turn it dark|dark theme)\\b/.test(q) || (/\\bdark\\b/.test(q) && command && target)) {
+    if (/\b(dark mode|make it dark|turn it dark|dark theme)\b/.test(q) || (/\bdark\b/.test(q) && command && target)) {
       temporaryAction('theme', () => { document.documentElement.removeAttribute('data-oma-theme'); document.documentElement.setAttribute('data-theme','dark'); });
       return { action:'dark', reply:'dark mode activated 🖤 temporary, of course — I’ll restore the original theme in 30 seconds.' };
     }
-    if (/\\b(light mode|make it light|turn it light|light theme)\\b/.test(q)) {
+    if (/\b(light mode|make it light|turn it light|light theme)\b/.test(q)) {
       temporaryAction('theme', () => { document.documentElement.removeAttribute('data-oma-theme'); document.documentElement.setAttribute('data-theme','light'); });
       return { action:'light', reply:'light mode, coming right up ☀️ this is temporary; the original theme returns in 30 seconds.' };
     }
 
-    const destination = /\\b(projects?|my work|things i built)\\b/.test(q) ? 'projects'
-      : /\\b(contact|email|reach me|get in touch)\\b/.test(q) ? 'contact'
-      : /\\b(about me|about lucy)\\b/.test(q) ? 'about' : '';
-    if (destination && (command || /\\b(take me|show me|go to|jump to|scroll to)\\b/.test(q))) {
+    const destination = /\b(projects?|my work|things i built)\b/.test(q) ? 'projects'
+      : /\b(contact|email|reach me|get in touch)\b/.test(q) ? 'contact'
+      : /\b(about me|about lucy)\b/.test(q) ? 'about' : '';
+    if (destination && (command || /\b(take me|show me|go to|jump to|scroll to)\b/.test(q))) {
       const section = document.getElementById(destination);
       if (section) {
         if (previousScrollY === null) previousScrollY = window.scrollY;
@@ -308,7 +308,7 @@
       }
     }
 
-    if (/\\b(bigger|larger|increase.*(text|size)|make.*(text|everything|it|this).*(big|bigger|large)|enlarge)\\b/.test(q)) {
+    if (/\b(bigger|larger|increase.*(text|size)|make.*(text|everything|it|this).*(big|bigger|large)|enlarge)\b/.test(q)) {
       temporaryAction('size', () => document.documentElement.classList.add('oma-page-large'));
       return { action:'size', reply:'making everything a little bigger 🔎 this resets in 30 seconds.' };
     }
