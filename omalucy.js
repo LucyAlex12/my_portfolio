@@ -185,14 +185,6 @@
     }, type === 'fly' ? 5200 : 1700);
   }
 
-  function restorePortfolio() {
-    document.documentElement.removeAttribute('data-oma-theme');
-    document.body.classList.remove('oma-flight-mode');
-    if (themeResetTimer) clearTimeout(themeResetTimer);
-    themeResetTimer = null;
-    playPortfolioEffect('restore');
-  }
-
   const actionTimers = new Map();
   let previousScrollY = null;
   function temporaryAction(name, callback, duration = 30000) {
@@ -267,7 +259,7 @@
   function runPortfolioCommand(value) {
     const q = value.toLowerCase().normalize('NFKD').replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ').trim();
     if (!q || /\b(don't|dont|do not|never|stop)\b/.test(q)) return null;
-    const target = /\b(portfolio|website|web site|site|page|everything|whole thing|it|this|that)\b/.test(q);
+    const target = /\b(portfolio|website|web site|site|page|everything|whole thing|it|this|that|am|e)\b/.test(q);
     const command = /\b(make|turn|change|paint|set|switch|give|transform|fold|launch|send|fly|take off|bring|restore|reset|undo|revert|return|land|dance|scroll|show|take|increase|enlarge|bigger)\b/.test(q);
     const flight = /\b(fly|flying|take off|paper plane|paper airplane|airplane|aeroplane|plane)\b/.test(q);
     const restore = /\b(bring (it|this|that|my portfolio|my website|my site) back|put (it|this|that|my portfolio|my website|my site) back|back to (normal|default|the original)|restore|reset|undo|revert|return to (normal|the original)|land)\b/.test(q);
